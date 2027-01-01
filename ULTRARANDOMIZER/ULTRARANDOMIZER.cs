@@ -73,8 +73,6 @@ public class Plugin : BaseUnityPlugin
     public static ConfigHeader seedHeader;
     public static ConfigHeader seedHeader2;
 
-    public static ConfigHeader resetHeader;
-
     public static BoolField startWithFeedbacker;
     public static BoolField startWithPiercer;
     public static BoolField reduntantRandomization;
@@ -126,7 +124,6 @@ public class Plugin : BaseUnityPlugin
     public static IntField seed;
     public static ButtonField randomizeSeed;
     public static ButtonField randomize;
-    public static ButtonField resetBtn;
 
     public static bool canActivateAltNaiEntrance = false;
     public static bool randomizedWhiplash = false;
@@ -147,6 +144,8 @@ public class Plugin : BaseUnityPlugin
 
     public static GameObject equipArm0;
 
+    public static bool devMode = false;
+
     private void Awake()
     {
         Instance = this;
@@ -164,29 +163,41 @@ public class Plugin : BaseUnityPlugin
 
         RandomizeGame();
 
-        Logger.LogInfo($"startWithFeedbacker = {startWithFeedbacker.value}");
-        Logger.LogInfo($"startWithPiercer = {startWithPiercer.value}");
-        Logger.LogInfo($"reduntantRandomization = {reduntantRandomization.value}");
-        Logger.LogInfo($"blueRevolverCost = {blueRevolverCost.value}");
-        Logger.LogInfo($"blueShotgunCost = {blueShotgunCost.value}");
-        Logger.LogInfo($"blueNailgunCost = {blueNailgunCost.value}");
-        Logger.LogInfo($"blueRailcannonCost = {blueRailcannonCost.value}");
-        Logger.LogInfo($"blueRocketCost = {blueRocketCost.value}");
-        Logger.LogInfo($"shuffleArms = {shuffleArms.value}");
-        Logger.LogInfo($"shuffleGuns = {shuffleGuns.value}");
-        Logger.LogInfo($"shuffleVariants = {shuffleVariants.value}");
-        Logger.LogInfo($"shuffleAlts = {shuffleAlts.value}");
-        Logger.LogInfo($"shuffleShop = {shuffleShop.value}");
-        Logger.LogInfo($"defaultsBeforeAlts = {defaultsBeforeAlts.value}");
-        Logger.LogInfo($"secretsApplyRandomEffects = {secretsApplyRandomEffects.value}");
-        Logger.LogInfo($"secretEffectDuration = {secretEffectDuration.value}");
-        Logger.LogInfo($"secretsApplyPositiveEffects = {secretsApplyPositiveEffects.value}");
-        Logger.LogInfo($"secretsApplyNegativeEffects = {secretsApplyNegativeEffects.value}");
+        if (devMode)
+        { 
+            Logger.LogInfo($"startWithFeedbacker = {startWithFeedbacker.value}");
+            Logger.LogInfo($"startWithPiercer = {startWithPiercer.value}");
+            Logger.LogInfo($"reduntantRandomization = {reduntantRandomization.value}");
+            Logger.LogInfo($"blueRevolverCost = {blueRevolverCost.value}");
+            Logger.LogInfo($"blueShotgunCost = {blueShotgunCost.value}");
+            Logger.LogInfo($"blueNailgunCost = {blueNailgunCost.value}");
+            Logger.LogInfo($"blueRailcannonCost = {blueRailcannonCost.value}");
+            Logger.LogInfo($"blueRocketCost = {blueRocketCost.value}");
+            Logger.LogInfo($"shuffleArms = {shuffleArms.value}");
+            Logger.LogInfo($"shuffleGuns = {shuffleGuns.value}");
+            Logger.LogInfo($"shuffleVariants = {shuffleVariants.value}");
+            Logger.LogInfo($"shuffleAlts = {shuffleAlts.value}");
+            Logger.LogInfo($"shuffleShop = {shuffleShop.value}");
+            Logger.LogInfo($"defaultsBeforeAlts = {defaultsBeforeAlts.value}");
+            Logger.LogInfo($"secretsApplyRandomEffects = {secretsApplyRandomEffects.value}");
+            Logger.LogInfo($"secretEffectDuration = {secretEffectDuration.value}");
+            Logger.LogInfo($"secretsApplyPositiveEffects = {secretsApplyPositiveEffects.value}");
+            Logger.LogInfo($"secretsApplyNegativeEffects = {secretsApplyNegativeEffects.value}");
+        }
     }
 
     public static void InitConfig()
     {
         config = PluginConfigurator.Create("ULTRARANDOMIZER", MyPluginInfo.PLUGIN_GUID);
+
+        string modFolder = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+        string iconPath = Path.Combine(modFolder, "icon.png");
+
+        // Set the icon if the file exists
+        if (File.Exists(iconPath))
+        {
+            config.SetIconWithURL("file://" + iconPath);
+        }
 
         weaponRandomizerPanel = new ConfigPanel(config.rootPanel, "Weapon Randomizer Settings", "weaponRandomizerPanel");;
 
@@ -278,9 +289,6 @@ public class Plugin : BaseUnityPlugin
         randomizeSeed = new ButtonField(config.rootPanel, "Randomize Seed", "randomize_seed");
         randomize = new ButtonField(config.rootPanel, "Randomize Game", "randomize");
 
-        resetHeader = new ConfigHeader(config.rootPanel, "Reset Config");
-        resetBtn = new ButtonField(config.rootPanel, "Reset", "reset");
-
         randomizeSeed.onClick += () =>
         {
             seed.value = UnityEngine.Random.Range(0, 2147483647);
@@ -312,72 +320,12 @@ public class Plugin : BaseUnityPlugin
             if (e.newValue < minWeapons.value)
                 minWeapons.value = e.newValue;
         };
-
-        resetBtn.onClick += () =>
-        {
-            ResetConfig();
-        };
-
-    }
-
-    public static void ResetConfig() 
-    {
-        startWithFeedbacker.value = startWithFeedbacker.defaultValue;
-        startWithPiercer.value = startWithPiercer.defaultValue;
-        shuffleArms.value = shuffleArms.defaultValue;
-        shuffleGuns.value = shuffleGuns.defaultValue;
-        shuffleVariants.value = shuffleVariants.defaultValue;
-        shuffleAlts.value = shuffleAlts.defaultValue;
-        shuffleShop.value = shuffleShop.defaultValue;
-        blueRevolverCost.value = blueRevolverCost.defaultValue;
-        blueShotgunCost.value = blueShotgunCost.defaultValue;
-        blueNailgunCost.value = blueNailgunCost.defaultValue;
-        blueRailcannonCost.value = blueRailcannonCost.defaultValue;
-        blueRocketCost.value = blueRocketCost.defaultValue;
-        allowPurchaseOfPickUps.value = allowPurchaseOfPickUps.defaultValue;
-        defaultsBeforeAlts.value = defaultsBeforeAlts.defaultValue;
-        reduntantRandomization.value = reduntantRandomization.defaultValue;
-
-        // Simple Randomizer
-
-        minWeapons.value = minWeapons.defaultValue;
-        maxWeapons.value = maxWeapons.defaultValue;
-        includeArms.value = includeArms.defaultValue;
-        includeAlts.value = includeAlts.defaultValue;
-        noAltsWithoutDefaults.value = noAltsWithoutDefaults.defaultValue;
-
-        //Simple Randomizer
-
-        secretsApplyRandomEffects.value = secretsApplyRandomEffects.defaultValue;
-        secretEffectDuration.value = secretEffectDuration.defaultValue;
-        secretEffectDuration.value = secretEffectDuration.defaultValue;
-        secretsApplyPositiveEffects.value = secretsApplyPositiveEffects.defaultValue;
-        secretsApplyNegativeEffects.value = secretsApplyNegativeEffects.defaultValue;
-        dualWieldsCanHaveEffects.value = dualWieldsCanHaveEffects.defaultValue;
-        overhealsCanHaveEffects.value = overhealsCanHaveEffects.defaultValue;
-        dualWieldEffect.value = dualWieldEffect.defaultValue;
-        overhealEffect.value = overhealEffect.defaultValue;
-        bonusPayEffect.value = bonusPayEffect.defaultValue;
-        highStaminaEffect.value = highStaminaEffect.defaultValue;
-        quickCooldownEffect.value = quickCooldownEffect.defaultValue;
-        radianceEffect.value = radianceEffect.defaultValue;
-        hardDamageEffect.value = hardDamageEffect.defaultValue;
-        sandifyEffect.value = sandifyEffect.defaultValue;
-        payCutEffect.value = payCutEffect.defaultValue;
-        noStaminaEffect.value = noStaminaEffect.defaultValue;
-        noAltFireEffect.value = noAltFireEffect.defaultValue;
-        secretRadianceTier.value = secretRadianceTier.defaultValue;
-        secretRadianceBuffDamage.value = secretRadianceBuffDamage.defaultValue;
-        secretHardDamageAmount.value = secretHardDamageAmount.defaultValue;
-        secretPercentToSand.value = secretPercentToSand.defaultValue;
-        secretSandWearsOff.value = secretSandWearsOff.defaultValue;
-        secretPointsAmount.value = secretPointsAmount.defaultValue;
-        seed.value = seed.defaultValue;
     }
 
     public static void RandomizeGame()
     {
-        Logger.LogInfo($"Seed: {seed.value}");
+        if (devMode)
+            Logger.LogInfo($"Seed: {seed.value}");
 
         UnityEngine.Random.State savedState = UnityEngine.Random.state;
 
@@ -387,7 +335,8 @@ public class Plugin : BaseUnityPlugin
         { 
             PlayerPrefs.SetInt("weapon.arm0", 0);
             PlayerPrefs.SetInt("hasArm0", 0);
-            Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
+            if (devMode)
+                Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
         }
 
         BuildLists();
@@ -408,7 +357,8 @@ public class Plugin : BaseUnityPlugin
             PropertyInfo sceneProp = AccessTools.Property(typeof(SceneHelper), "CurrentLevelNumber");
             try { sceneNum = (int)sceneProp.GetValue(sceneHelper); }
             catch { Logger.LogInfo($"Unable to load scene."); return; }
-            Logger.LogInfo($"Scene number: {sceneNum}");
+            if (devMode)
+                Logger.LogInfo($"Scene number: {sceneNum}");
 
             if (weaponRandomizer.value)
             {
@@ -418,7 +368,8 @@ public class Plugin : BaseUnityPlugin
                     SetWeapons(replaceArm0, 1);
                     PlayerPrefs.SetInt("weapon.arm0", 0);
                     PlayerPrefs.SetInt("hasArm0", 0);
-                    Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
+                    if (devMode)
+                        Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
                 }
 
 
@@ -437,7 +388,8 @@ public class Plugin : BaseUnityPlugin
                         FistControl.Instance.ForceArm(0, false);
                         FistControl.Instance.ResetFists();
                         FistControl.Instance.NoFist();
-                        Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
+                        if (devMode)
+                            Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
 
                         WeaponPickUp fistReplacement = w[0].gameObject.AddComponent<WeaponPickUp>();
 
@@ -454,7 +406,8 @@ public class Plugin : BaseUnityPlugin
 
                         w.AddItem<WeaponPickUp>(fistReplacement);
 
-                        Logger.LogInfo($"WeaponPickUp.pPref was randomized to {GetWeaponName(str)}");
+                        if (devMode)
+                            Logger.LogInfo($"WeaponPickUp.pPref was randomized to {GetWeaponName(str)}");
                     }
 
                     if (sceneNum == 7)
@@ -509,7 +462,8 @@ public class Plugin : BaseUnityPlugin
                             v.cost = -100;
                             if (!startWithFeedbacker.value && PlayerPrefs.GetInt("hasArm0") == 0)
                                 equipArm0.SetActive(false);
-                            Logger.LogInfo($"equipArm0 = {equipArm0}");
+                            if (devMode)
+                                Logger.LogInfo($"equipArm0 = {equipArm0}");
                             break;
                     }
 
@@ -538,7 +492,8 @@ public class Plugin : BaseUnityPlugin
 
                 foreach (GameObject shop in shops)
                 {
-                    Logger.LogInfo($"Shop: {shop}");
+                    if (devMode)
+                        Logger.LogInfo($"Shop: {shop}");
 
                     foreach (string s in shopsToShuffle)
                     {
@@ -620,10 +575,11 @@ public class Plugin : BaseUnityPlugin
                     effectsToRandomize.Add(s);
                 }
 
-            foreach(string s in effectsToRandomize)
-            {
-                Logger.LogInfo($"effectsToRandomize = {s}");
-            }
+            if (devMode)
+                foreach (string s in effectsToRandomize)
+                {
+                    Logger.LogInfo($"effectsToRandomize = {s}");
+                }
         }
 
         gearInThisScene.Clear();
@@ -653,10 +609,11 @@ public class Plugin : BaseUnityPlugin
         RandomizeWeapons();
         SetWeaponCost();
 
-        foreach (string s in gearInThisScene)
-        {
-            Logger.LogInfo($"gearInThisScene = {s}");
-        }
+        if (devMode)
+            foreach (string s in gearInThisScene)
+            {
+                Logger.LogInfo($"gearInThisScene = {s}");
+            }
     }
 
     private void SetWeaponCost()
@@ -667,7 +624,8 @@ public class Plugin : BaseUnityPlugin
 
             foreach (VariationInfo v in vI)
             {
-                Logger.LogInfo($"{v.weaponName}");
+                if (devMode)
+                    Logger.LogInfo($"{v.weaponName}");
                 v.alreadyOwned = false;
                 v.cost = -100;
             }
@@ -691,12 +649,15 @@ public class Plugin : BaseUnityPlugin
                 break;
         }
 
-        Logger.LogInfo($"weapons = {weapons}");
+        if (devMode)
+        {
+            Logger.LogInfo($"weapons = {weapons}");
 
-        Logger.LogInfo($"minWeapons.value = {minWeapons.value}");
-        Logger.LogInfo($"maxWeapons.value = {maxWeapons.value}");
+            Logger.LogInfo($"minWeapons.value = {minWeapons.value}");
+            Logger.LogInfo($"maxWeapons.value = {maxWeapons.value}");
 
-        Logger.LogInfo($"gearInThisScene = {gearInThisScene.Count}");
+            Logger.LogInfo($"gearInThisScene = {gearInThisScene.Count}");
+        }
 
         if (!includeAlts.value)
         {
@@ -746,13 +707,15 @@ public class Plugin : BaseUnityPlugin
 
             if (__instance.superCharge && !overhealsCanHaveEffects.value)
             {
-                Logger.LogInfo($"Failed to randomize (overhealsCanHaveEffects = false)");
+                if (devMode)
+                    Logger.LogInfo($"Failed to randomize (overhealsCanHaveEffects = false)");
                 return;
             }
 
             if (__instance.gameObject.GetComponent<DualWieldPickup>() != null && !dualWieldsCanHaveEffects.value)
             {
-                Logger.LogInfo($"Failed to randomize (dualWieldsCanHaveEffects = false)");
+                if (devMode)
+                    Logger.LogInfo($"Failed to randomize (dualWieldsCanHaveEffects = false)");
                 return;
             }
 
@@ -760,7 +723,8 @@ public class Plugin : BaseUnityPlugin
 
             if (UnityEngine.Random.Range(0f, 100f) > secretEffectChance.value)
             {
-                Logger.LogInfo($"Failed to randomize (chance)");
+                if (devMode)
+                    Logger.LogInfo($"Failed to randomize (chance)");
                 return;
             }
 
@@ -780,7 +744,8 @@ public class Plugin : BaseUnityPlugin
 
             string effect = effectsToRandomize[UnityEngine.Random.Range(0, effectsToRandomize.Count)];
 
-            Logger.LogInfo($"{__instance} was randomized to {effect}");
+            if (devMode)
+                Logger.LogInfo($"{__instance} was randomized to {effect}");
             
             switch (effect)
             {
@@ -1057,11 +1022,11 @@ public class Plugin : BaseUnityPlugin
             replaceAltNai = "naialt";
         }
 
-
-        foreach (string w in weapons)
-        {
-            Logger.LogInfo(w);
-        }
+        if (devMode)
+            foreach (string w in weapons)
+            {
+                Logger.LogInfo(w);
+            }
     }
 
     public static void BuildRandomPlaythrough()
@@ -1072,7 +1037,6 @@ public class Plugin : BaseUnityPlugin
                 replaceArm0 = RandomizeSingleWeapon("arm0", "arm0");
             else
                 replaceArm0 = "arm0";
-
         }
 
 
@@ -1139,17 +1103,20 @@ public class Plugin : BaseUnityPlugin
         if (shuffleAlts.value)
             replaceAltSho = RandomizeSingleWeapon("shoalt", "shoalt");
 
-        Logger.LogInfo($"Feedbacker = {replaceArm0}");
-        Logger.LogInfo($"Revolver = {replaceRev}");
-        Logger.LogInfo($"Shotgun = {replaceSho}");
-        Logger.LogInfo($"Nailgun = {replaceNai}");
-        Logger.LogInfo($"Alt Revolver = {replaceAltRev}");
-        Logger.LogInfo($"KnuckleBlaster = {replaceArm1}");
-        Logger.LogInfo($"Railcannon = {replaceRai}");
-        Logger.LogInfo($"Alt Nailgun = {replaceAltNai}");
-        Logger.LogInfo($"Whiplash = {replaceArm2}");
-        Logger.LogInfo($"Rocket Launcher = {replaceRock}");
-        Logger.LogInfo($"Alt Shotgun = {replaceAltSho}");
+        if (devMode)
+        {
+            Logger.LogInfo($"Feedbacker = {replaceArm0}");
+            Logger.LogInfo($"Revolver = {replaceRev}");
+            Logger.LogInfo($"Shotgun = {replaceSho}");
+            Logger.LogInfo($"Nailgun = {replaceNai}");
+            Logger.LogInfo($"Alt Revolver = {replaceAltRev}");
+            Logger.LogInfo($"KnuckleBlaster = {replaceArm1}");
+            Logger.LogInfo($"Railcannon = {replaceRai}");
+            Logger.LogInfo($"Alt Nailgun = {replaceAltNai}");
+            Logger.LogInfo($"Whiplash = {replaceArm2}");
+            Logger.LogInfo($"Rocket Launcher = {replaceRock}");
+            Logger.LogInfo($"Alt Shotgun = {replaceAltSho}");
+        }
 
         if (shuffleShop.value)
         {
@@ -1419,7 +1386,8 @@ public class Plugin : BaseUnityPlugin
             weapon.arm = arm;
             weapon.pPref = str;
 
-            Logger.LogInfo($"WeaponPickUp.pPref was randomized to {GetWeaponName(str)}");
+            if (devMode)
+                Logger.LogInfo($"WeaponPickUp.pPref was randomized to {GetWeaponName(str)}");
         }
 
         foreach (AltPickUp alt in a)
@@ -1437,7 +1405,8 @@ public class Plugin : BaseUnityPlugin
             weapon.arm = arm;
             weapon.pPref = str;
 
-            Logger.LogInfo($"WeaponPickUp.pPref was randomized to {GetWeaponName(str)}");
+            if (devMode)
+                Logger.LogInfo($"WeaponPickUp.pPref was randomized to {GetWeaponName(str)}");
 
             Destroy(alt);
         }
@@ -1520,7 +1489,8 @@ public class Plugin : BaseUnityPlugin
         if (__instance.pPref == "arm0")
         {
             PlayerPrefs.SetInt("hasArm0", 1);
-            Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
+            if (devMode)
+                Logger.LogInfo($"hasFeedbacker: {PlayerPrefs.GetInt("weapon.arm0")}");
             equipArm0.SetActive(true);
         }
 
