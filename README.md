@@ -1,6 +1,6 @@
 # ULTRARANDOMIZER
 ULTRAKILL randomizer mod.\
-Version 1.0.0
+Version 1.0.1
 #
 
 ### What each randomizer does:
