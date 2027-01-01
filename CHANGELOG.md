@@ -1,5 +1,8 @@
+## v1.0.1
+- Fixed version control issues
+- Fixed icon not loading properly
+
 ## v1.0.0
-- Messed something up and uploaded the wrong version with the wrong version number... in my defense, it IS 1 in the morning on New Years
 - Pre-release version
 - Known issues:
 - Certain seeds will have more or less than three variants per weapon panel with Shuffle Shop on.
