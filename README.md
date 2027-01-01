@@ -23,7 +23,7 @@ Seed only works on the Weapon Randomizer game mode.
 ### To setup the Simple Randomizer:
 
 1. Configure using Simple Randomizer Settings panel in PluginConfigurator.
-2. Load any save file
+2. Load any completed save file
 3. Enter any level, and play.
 
 ## Plugin Configuration
